@@ -1,8 +1,9 @@
-import pandas as pd
 import time
-from datetime import date
 import random
+import pandas as pd
 from faker import Faker
+from datetime import date
+from transforms.wms_transform import df_to_xlsx
 
 def generate_wms_marcas_categorias(fake, cantidad):
 	total_categorias = 5
@@ -19,19 +20,16 @@ def generate_wms_marcas_categorias(fake, cantidad):
 def generate_wms_maestro(fake):
 	total_registros = 10000
 	marcas, categorias, clasificaciones_riesgo = generate_wms_marcas_categorias(fake, 40)
-	print(marcas)
-	print(categorias)
-	print(clasificaciones_riesgo)
 	maestro = []
 	for	i in range(total_registros):
 		registro = {
 			"sku": fake.bothify("??-####").upper(),
 			"ean13": fake.numerify("#############"),
-			"descripcion_corta": fake.sentence(nb_words=2, variable_nb_words=False),
-			"descripcion_larga": fake.sentence(nb_words=4, variable_nb_words=False),
-			"marca": random.choice(marcas),
-			"categoria": random.choice(categorias),
-			"clasificacion_riesgo": random.choice(clasificaciones_riesgo),
+			"descripcion_corta": fake.sentence(nb_words=2, variable_nb_words=False).upper(),
+			"descripcion_larga": fake.sentence(nb_words=4, variable_nb_words=False).upper(),
+			"marca": random.choice(marcas).upper(),
+			"categoria": random.choice(categorias).upper(),
+			"clasificacion_riesgo": random.choice(clasificaciones_riesgo).upper(),
 			"activo": True,
 			"fecha_creacion": fake.date_between(
 				start_date=date(2022, 1, 1),
@@ -39,16 +37,46 @@ def generate_wms_maestro(fake):
 			).isoformat()
 		}
 		maestro.append(registro)
-	return maestro
+	
+	return pd.DataFrame(maestro)
 
 def generate_wmd_rdm(fake, maestro):
-	df_resultante = pd.DataFrame(maestro)
-	print(df_resultante.head(10).to_string(index=False))
+	print(maestro.head(10).to_string(index=False))
+	
 	
 def generate_wms_manager():	
+	# Faker y random
 	Faker.seed(123)
 	random.seed(42)
 	fake = Faker("es_CL")
+	# Creación datos
 	maestro = generate_wms_maestro(fake)
-	generate_wmd_rdm(maestro)
+	# Exportar datos
+	df_to_xlsx(maestro, "maestro")
 
+"id_solicitud_nc"
+"id_cliente"
+"id_documento"
+"motivo_devolucion"
+"fecha_solicitud"
+"usuario"
+"estado"
+
+"id_solicitud_nc"
+"id_rdm"
+"numero_rdm"
+"sdr"
+"numero_pedido"
+"fecha_digitacion"
+"fecha_recepcion"
+"fecha_cierre"
+"usuario"
+
+"id_detalle_rdm"
+"id_rdm"
+"id_articulo"
+"cantidad"
+"lote"
+"vencimiento"
+"hu"
+"lpn"
