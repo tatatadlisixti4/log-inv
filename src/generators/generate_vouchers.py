@@ -1,6 +1,8 @@
 import random
 import pandas as pd
 from datetime import date
+from .generate_clientes import generate_clientes
+from transforms.wms_transform import df_to_xlsx
 
 def generate_detalle_documentos(fake, documentos, maestro):
 	detalle_documentos = []
@@ -69,3 +71,13 @@ def generate_documentos(fake, clientes):
 		}
 		documentos.append(documento)
 	return pd.DataFrame(documentos)
+
+
+def generate_documentos_manager(fake, maestro):
+	# Mover esta logica
+	clientes = generate_clientes(fake)
+	documentos = generate_documentos(fake, clientes)
+	detalle_documentos = generate_detalle_documentos(fake, documentos, maestro)
+	df_to_xlsx(documentos, "documentos")
+	df_to_xlsx(detalle_documentos, "detalle_documentos")
+	return documentos, detalle_documentos

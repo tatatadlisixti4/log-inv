@@ -2,38 +2,9 @@ import time
 import random
 import pandas as pd
 from faker import Faker
-from datetime import date
-from transforms.wms_transform import df_to_xlsx
-from .generate_vouchers import generate_documentos, generate_detalle_documentos
-
-def generate_clientes(fake):
-	# Crear Clientes
-	total_clientes_terceros = 10
-	total_clientes_profesional = 10
-	total_tiendas = 20
-	total = total_clientes_terceros + total_clientes_profesional + total_tiendas
-	clientes = []
-	ruts_vistos = set()
-
-	for i in range(total):
-		if i < total_clientes_terceros:
-			tipo = "TERCEROS"
-		elif  i < total_clientes_terceros + total_clientes_profesional:
-			tipo = "PROFESIONALES"
-		else:
-			tipo = "TIENDAS"
-		rut = fake.numerify("########-#")
-		while rut in ruts_vistos:
-			rut = fake.numerify("########-#")
-		ruts_vistos.add(rut)
-		cliente = {
-			"id_cliente": i+1,
-			"nombre": fake.company(),
-			"tipo": tipo,
-			"rut": rut,
-		}
-		clientes.append(cliente)
-	return clientes
+from datetime import date, datetime
+from .generate_vouchers import generate_documentos_manager
+from .generate_solicitudes_nc import generate_solicutes_nc
 
 def generate_wms_marcas_categorias(fake, cantidad):
 	total_categorias = 5
@@ -72,10 +43,47 @@ def generate_wms_maestro(fake):
 	return pd.DataFrame(maestro)
 
 def generate_wms_rdm(fake, maestro):
-	clientes = generate_clientes(fake)
-	documentos = generate_documentos(fake, clientes)
-	detalle_documento = generate_detalle_documentos(fake, documentos, maestro)
-	# Llamar a solicitudes de nc con clientes vouchers y facturas
-	df_to_xlsx(documentos, "documentos")
-	df_to_xlsx(detalle_documento, "detalle_documento")
+	documentos, detalle_documentos = generate_documentos_manager(fake, maestro)
+	solicitudes_nc = generate_solicutes_nc(fake, documentos)
+	rdms = []
+	id_rdm = 1
+	for i in range(len(solicitudes_nc)):
+		fecha_dig = solicitudes_nc.iloc[i]["fecha_solicitud"]
+		if isinstance(fecha_dig, str):
+			fecha_dig = datetime.strptime(fecha_dig, "%Y-%m-%d").date()
+		else:
+			fecha_dig = fecha_dig.date()
+		fecha_rec = fake.date_between(start_date=fecha_dig, end_date="today")
+		fecha_cie = fake.date_between(start_date=fecha_rec, end_date="today")
+		rdm = {
+			"id_solicitud_nc": solicitudes_nc.iloc[i]["id_solicitud_nc"],
+			"id_rdm": id_rdm,
+			"numero_rdm": fake.numerify("######"),
+			"sdr": fake.numerify("#####"),
+			"fecha_digitacion": fecha_dig,
+			"fecha_recepcion": fecha_rec,
+			"fecha_cierre": fecha_cie,
+			"usuario": solicitudes_nc.iloc[i]["usuario"]
+		}
+		rdms.append(rdm)
+		id_rdm += 1
+	return pd.DataFrame(rdms), documentos, solicitudes_nc
+
+def generate_wms_detalle_rdm(fake, rmds, documentos, solicitudes_nc):
+	# Obtener la catnidad de registros por documento
+	# Cantidad de registros devueltos aleatorios en base a un max
+	# Los articulos tienen que ser seleccionados de la factura
+	# La canitdad devuelta debe se a lo mucho igual a la facturada.
+	# lo unico unico de cada registro es el hu y el lote hasta cierto punto
+	# lpn x clasificacion, si tengo 3 codigos de distinta clasidficacion, son 3 lpns distintos
+	# creo que la clave unica es huxlote pq un lote si es unico pero puede repetirse por marca
+	# Entonces yo voy a auditar los codigos y voy a tener x lpns por clasificacion (ino, suspel merma, etcm, asi son las que creamos con faker)
+	
+	for i in range(len(rmds)):
+		for j in 
+
+
+
+	
+
 	
