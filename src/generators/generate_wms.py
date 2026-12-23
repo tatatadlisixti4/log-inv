@@ -7,14 +7,15 @@ from transforms.wms_transform import df_to_xlsx
 
 def generate_wms_marcas_categorias(fake, cantidad):
 	total_categorias = 5
-	restante = cantidad - total_categorias
-	total_marcas = total_categorias + (restante // 2)
+	total_riesgos = 4
+	total_marcas = cantidad - total_categorias - total_riesgos
 	pool = []
 	for i in range(cantidad):
 		pool.append(fake.unique.sentence(nb_words=1, variable_nb_words=False).replace(".", ""))
-	categorias = pool[:5]
-	marcas = pool[5:total_marcas]
-	clasificaciones_riesgo = pool[total_marcas: cantidad]
+
+	categorias = pool[:total_categorias]
+	marcas = pool[total_categorias:total_categorias + total_marcas]
+	clasificaciones_riesgo = pool[total_categorias + total_marcas:cantidad]
 	return marcas, categorias, clasificaciones_riesgo
 
 def generate_wms_maestro(fake):
@@ -37,12 +38,12 @@ def generate_wms_maestro(fake):
 			).isoformat()
 		}
 		maestro.append(registro)
-	
 	return pd.DataFrame(maestro)
 
-def generate_wmd_rdm(fake, maestro):
+def generate_wms_rdm(fake, maestro):
+	# Crear Clientes
+	# 
 	print(maestro.head(10).to_string(index=False))
-	
 	
 def generate_wms_manager():	
 	# Faker y random
@@ -53,6 +54,8 @@ def generate_wms_manager():
 	maestro = generate_wms_maestro(fake)
 	# Exportar datos
 	df_to_xlsx(maestro, "maestro")
+	# Generar RDM
+	generate_wms_rdm(fake, maestro)
 
 "id_solicitud_nc"
 "id_cliente"
