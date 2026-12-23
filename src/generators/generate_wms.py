@@ -69,19 +69,50 @@ def generate_wms_rdm(fake, maestro):
 		id_rdm += 1
 	return pd.DataFrame(rdms), documentos, solicitudes_nc
 
-def generate_wms_detalle_rdm(fake, rmds, documentos, solicitudes_nc):
-	# Obtener la catnidad de registros por documento
-	# Cantidad de registros devueltos aleatorios en base a un max
-	# Los articulos tienen que ser seleccionados de la factura
-	# La canitdad devuelta debe se a lo mucho igual a la facturada.
-	# lo unico unico de cada registro es el hu y el lote hasta cierto punto
-	# lpn x clasificacion, si tengo 3 codigos de distinta clasidficacion, son 3 lpns distintos
-	# creo que la clave unica es huxlote pq un lote si es unico pero puede repetirse por marca
-	# Entonces yo voy a auditar los codigos y voy a tener x lpns por clasificacion (ino, suspel merma, etcm, asi son las que creamos con faker)
-	
+def generate_wms_detalle_rdm(fake, rmds, detalle_documentos, solicitudes_nc):
+	detalle_rdms = []
+	id_detalle_rdm = 1
 	for i in range(len(rmds)):
-		for j in 
+		id_sol = rmds.iloc[i]["id_solicitud_nc"]
+		documento = solicitudes_nc[solicitudes_nc["id_solicitud_nc"] == id_sol].iloc[0]
+		detalle_documento = detalle_documentos[
+			detalle_documentos["id_documento"] == documento["id_documento"]
+		]
+		acumulado = {}
+		n_lineas = random.randint(1, len(detalle_documento))
 
+		for j in range(n_lineas):
+			articulo = detalle_documento.iloc[random.randint(0, len(detalle_documento) - 1)]
+			id_art = articulo["id_articulo"]
+			facturado = int(articulo["cantidad"])
+			ya_devuelto = acumulado.get(id_art, 0)
+			disponible = facturado - ya_devuelto
+			if disponible <= 0:
+				continue
+			cantidad = random.randint(1, disponible)
+			acumulado[id_art] = ya_devuelto + cantidad
+			hu = fake.unique.numerify("########")
+			lpn = fake.unique.numerify("########")
+			while lpn == hu:
+				lpn = fake.unique.numerify("########")
+
+			detalle_rdm = {
+				"id_detalle_rdm": id_detalle_rdm,
+				"id_rdm": int(rmds.iloc[i]["id_rdm"]),
+				"id_articulo": id_art,
+				"cantidad": cantidad,
+				"lote": fake.bothify("#?#?#"),
+				"vencimiento": fake.date_between(
+					start_date=date(2026, 1, 1), 
+					end_date=date(2028, 12, 31)
+				).isoformat(),
+				"hu": hu,
+				"lpn": lpn
+        	}
+			detalle_rdms.append(detalle_rdm)
+			id_detalle_rdm += 1
+
+	return pd.DataFrame(detalle_rdms)
 
 
 	
