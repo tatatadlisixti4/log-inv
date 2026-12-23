@@ -11,5 +11,5 @@ def df_upper_column(df: pd.DataFrame):
 
 def df_to_xlsx(df: pd.DataFrame, nombre: str):
 	url = os.path.join(OUTPUT_DIR, f"{nombre}.xlsx")
-	df = df_upper_column(df)
+	#df = df_upper_column(df)
 	df.to_excel(url, index=False)

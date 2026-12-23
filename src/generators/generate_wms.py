@@ -4,6 +4,36 @@ import pandas as pd
 from faker import Faker
 from datetime import date
 from transforms.wms_transform import df_to_xlsx
+from .generate_vouchers import generate_documentos, generate_detalle_documentos
+
+def generate_clientes(fake):
+	# Crear Clientes
+	total_clientes_terceros = 10
+	total_clientes_profesional = 10
+	total_tiendas = 20
+	total = total_clientes_terceros + total_clientes_profesional + total_tiendas
+	clientes = []
+	ruts_vistos = set()
+
+	for i in range(total):
+		if i < total_clientes_terceros:
+			tipo = "TERCEROS"
+		elif  i < total_clientes_terceros + total_clientes_profesional:
+			tipo = "PROFESIONALES"
+		else:
+			tipo = "TIENDAS"
+		rut = fake.numerify("########-#")
+		while rut in ruts_vistos:
+			rut = fake.numerify("########-#")
+		ruts_vistos.add(rut)
+		cliente = {
+			"id_cliente": i+1,
+			"nombre": fake.company(),
+			"tipo": tipo,
+			"rut": rut,
+		}
+		clientes.append(cliente)
+	return clientes
 
 def generate_wms_marcas_categorias(fake, cantidad):
 	total_categorias = 5
@@ -19,11 +49,12 @@ def generate_wms_marcas_categorias(fake, cantidad):
 	return marcas, categorias, clasificaciones_riesgo
 
 def generate_wms_maestro(fake):
-	total_registros = 10000
+	total_registros = 5000
 	marcas, categorias, clasificaciones_riesgo = generate_wms_marcas_categorias(fake, 40)
 	maestro = []
 	for	i in range(total_registros):
 		registro = {
+			"id_articulo": i + 1,
 			"sku": fake.bothify("??-####").upper(),
 			"ean13": fake.numerify("#############"),
 			"descripcion_corta": fake.sentence(nb_words=2, variable_nb_words=False).upper(),
@@ -41,73 +72,10 @@ def generate_wms_maestro(fake):
 	return pd.DataFrame(maestro)
 
 def generate_wms_rdm(fake, maestro):
-	# Crear Clientes
-	total_clientes_terceros = 10
-	total_clientes_profesional = 10
-	total_tiendas = 20
-	total = total_clientes_terceros + total_clientes_profesional + total_tiendas
-	clientes = []
-	ruts_vistos = set()
-
-	for i in range(total):
-		if i < total_clientes_terceros:
-			tipo = "TERCEROS"
-		elif  i < total_clientes_terceros + total_clientes_profesional:
-			tipo = "PROFESIONAL"
-		else:
-			tipo = "TIENDAS"
-		rut = fake.numerify("########-#")
-		while rut in ruts_vistos:
-			rut = fake.numerify("########-#")
-		ruts_vistos.add(rut)
-		cliente = {
-			"id_cliente": i+1,
-			"nombre": fake.company(),
-            "tipo": tipo,
-            "rut": rut,
-		}
-		clientes.append(cliente)
-
-	# Crear Vouchers y Facturas
-
+	clientes = generate_clientes(fake)
+	documentos = generate_documentos(fake, clientes)
+	detalle_documento = generate_detalle_documentos(fake, documentos, maestro)
 	# Llamar a solicitudes de nc con clientes vouchers y facturas
-	print(maestro.head(10).to_string(index=False))
+	df_to_xlsx(documentos, "documentos")
+	df_to_xlsx(detalle_documento, "detalle_documento")
 	
-def generate_wms_manager():	
-	# Faker y random
-	Faker.seed(123)
-	random.seed(42)
-	fake = Faker("es_CL")
-	# Creación datos
-	maestro = generate_wms_maestro(fake)
-	# Exportar datos
-	df_to_xlsx(maestro, "maestro")
-	# Generar RDM
-	generate_wms_rdm(fake, maestro)
-
-"id_solicitud_nc"
-"id_cliente"
-"id_documento"
-"motivo_devolucion"
-"fecha_solicitud"
-"usuario"
-"estado"
-
-"id_solicitud_nc"
-"id_rdm"
-"numero_rdm"
-"sdr"
-"numero_pedido"
-"fecha_digitacion"
-"fecha_recepcion"
-"fecha_cierre"
-"usuario"
-
-"id_detalle_rdm"
-"id_rdm"
-"id_articulo"
-"cantidad"
-"lote"
-"vencimiento"
-"hu"
-"lpn"
