@@ -9,13 +9,18 @@ def generate_data():
 	Faker.seed(123)
 	random.seed(42)
 	fake = Faker("es_CL")
-	# Creación datos
+	# Generación y modelado
 	maestro = generate_wms_maestro(fake)
+	rdms, documentos, solicitudes_nc, detalle_documentos, clientes = generate_wms_rdm(fake, maestro)
+	detalle_rdms = generate_wms_detalle_rdm(fake, rdms, detalle_documentos, solicitudes_nc)
 	# Exportar datos
 	df_to_xlsx(maestro, "maestro")
-	# Generar RDM
-	rdms, documentos, solicitudes_nc = generate_wms_rdm(fake, maestro)
-	detalle_rdms = generate_wms_detalle_rdm(fake, rdms, documentos, solicitudes_nc)
+	df_to_xlsx(clientes, "clientes")
+	df_to_xlsx(documentos, "documentos")
+	df_to_xlsx(detalle_documentos, "detalle_documentos")
+	df_to_xlsx(solicitudes_nc, "solicitudes_nc")
+	df_to_xlsx(rdms, "rdms")
+	df_to_xlsx(detalle_rdms, "detalle_rdms")
 
 def main():
 	subprocess.run(["cls"], shell=True)

@@ -43,7 +43,7 @@ def generate_wms_maestro(fake):
 	return pd.DataFrame(maestro)
 
 def generate_wms_rdm(fake, maestro):
-	documentos, detalle_documentos = generate_documentos_manager(fake, maestro)
+	documentos, detalle_documentos, clientes = generate_documentos_manager(fake, maestro)
 	solicitudes_nc = generate_solicutes_nc(fake, documentos)
 	rdms = []
 	id_rdm = 1
@@ -67,7 +67,7 @@ def generate_wms_rdm(fake, maestro):
 		}
 		rdms.append(rdm)
 		id_rdm += 1
-	return pd.DataFrame(rdms), documentos, solicitudes_nc
+	return pd.DataFrame(rdms), documentos, solicitudes_nc, detalle_documentos, clientes
 
 def generate_wms_detalle_rdm(fake, rmds, detalle_documentos, solicitudes_nc):
 	detalle_rdms = []
@@ -95,7 +95,6 @@ def generate_wms_detalle_rdm(fake, rmds, detalle_documentos, solicitudes_nc):
 			lpn = fake.unique.numerify("########")
 			while lpn == hu:
 				lpn = fake.unique.numerify("########")
-
 			detalle_rdm = {
 				"id_detalle_rdm": id_detalle_rdm,
 				"id_rdm": int(rmds.iloc[i]["id_rdm"]),
@@ -111,10 +110,4 @@ def generate_wms_detalle_rdm(fake, rmds, detalle_documentos, solicitudes_nc):
         	}
 			detalle_rdms.append(detalle_rdm)
 			id_detalle_rdm += 1
-
 	return pd.DataFrame(detalle_rdms)
-
-
-	
-
-	

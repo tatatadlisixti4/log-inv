@@ -34,7 +34,6 @@ def generate_documentos(fake, clientes):
 	clientes_terceros = clientes[clientes["tipo"] == "TERCEROS"]
 	clientes_profesionales = clientes[clientes["tipo"] == "PROFESIONALES"]
 	clientes_tiendas = clientes[clientes["tipo"] == "TIENDAS"]
-
 	total_facturas = 100 # 60 / 40
 	total_djsal = 100
 
@@ -74,10 +73,7 @@ def generate_documentos(fake, clientes):
 
 
 def generate_documentos_manager(fake, maestro):
-	# Mover esta logica
 	clientes = generate_clientes(fake)
 	documentos = generate_documentos(fake, clientes)
 	detalle_documentos = generate_detalle_documentos(fake, documentos, maestro)
-	df_to_xlsx(documentos, "documentos")
-	df_to_xlsx(detalle_documentos, "detalle_documentos")
-	return documentos, detalle_documentos
+	return documentos, detalle_documentos, pd.DataFrame(clientes)
